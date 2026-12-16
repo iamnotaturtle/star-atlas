@@ -55,6 +55,16 @@
             <div class="panel-heading"><div><div class="panel-kicker" id="panelKicker">LEARN THE SKY</div><h2 id="panelTitle">Constellations</h2></div><span class="count-pill" id="countPill">06</span></div>
             <p class="panel-intro" id="panelIntro">A few bright stars can become a hunter, a queen, or a great bear. Choose a pattern to trace it across the sky.</p>
             <div class="filter-row" id="filterRow"><button class="filter-chip selected" data-filter="all">All patterns</button><button class="filter-chip" data-filter="north">Northern</button><button class="filter-chip" data-filter="south">Southern</button></div>
+            <div class="lesson-steps" id="lessonSteps" aria-label="Constellation learning steps">
+              <div class="lesson-heading"><span>LEARN THIS PATTERN</span><span id="lessonStepCount">STEP 1 OF 4</span></div>
+              <div class="lesson-progress" id="lessonProgress" role="group" aria-label="Choose a learning step">
+                <button class="lesson-step selected" data-step="0" aria-label="Step 1: Connect the stars" aria-pressed="true"><span>1</span><small>Connect</small></button>
+                <button class="lesson-step" data-step="1" aria-label="Step 2: Fade the lines" aria-pressed="false"><span>2</span><small>Trace</small></button>
+                <button class="lesson-step" data-step="2" aria-label="Step 3: See the stars" aria-pressed="false"><span>3</span><small>Stars</small></button>
+                <button class="lesson-step" data-step="3" aria-label="Step 4: Find it in the sky" aria-pressed="false"><span>4</span><small>Night sky</small></button>
+              </div>
+              <p class="lesson-caption" id="lessonCaption">See the full pattern and learn its brightest stars.</p>
+            </div>
             <div class="item-list" id="itemList" role="listbox" aria-label="Choose a constellation"></div>
             <div class="fact-card"><div class="fact-top"><span class="fact-star">✦</span><span class="fact-label" id="factLabel">DID YOU KNOW</span><span class="fact-arrows"><button id="prevFact" aria-label="Previous fact">←</button><button id="nextFact" aria-label="Next fact">→</button></span></div><p id="factText">Constellations are patterns we see from Earth. Their stars can be hundreds of light-years apart.</p></div>
           </aside>

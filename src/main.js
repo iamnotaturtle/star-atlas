@@ -67,7 +67,13 @@ for (let i=0;i<900;i++) {
 const skyGroup = new THREE.Group(); scene.add(skyGroup);
 const solarGroup = new THREE.Group(); scene.add(solarGroup);
 const labelNodes = new Map();
-let mode = 'sky'; let selectedConstellation = 'orion'; let selectedPlanet = 'Earth'; let filter = 'all'; let showConnections = false; let challenge = false; let challengeTarget = 'orion'; let factIndex = 0; let toastTimer; let compactLayout=false;
+let mode = 'sky'; let selectedConstellation = 'orion'; let selectedPlanet = 'Earth'; let filter = 'all'; let showConnections = false; let challenge = false; let challengeTarget = 'orion'; let lessonStep = 0; let factIndex = 0; let toastTimer; let compactLayout=false;
+const lessonStages=[
+  {name:'Connect',caption:'See the full pattern and learn its brightest stars.'},
+  {name:'Trace',caption:'Follow the fading lines, then try to picture the shape.'},
+  {name:'Stars',caption:'The lines are gone. Use the star names to remember the pattern.'},
+  {name:'Night sky',caption:'Now find the pattern among many more stars—no labels or lines.'}
+];
 const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2(); const clickable = [];
 let pointerStart=null;
 
@@ -80,30 +86,36 @@ function addSky(){
   const aspect=canvas.clientHeight>0?canvas.clientWidth/canvas.clientHeight:window.innerWidth/window.innerHeight;
   const compact=aspect<1.1;compactLayout=compact;
   const compactOffsets=[[-1.75,3.45],[1.75,3.45],[-1.75,0],[1.75,0],[-1.75,-3.45],[1.75,-3.45]];
-  // background guide stars, consistent between visits
+  // A denser star field is revealed at each learning step; instancing keeps it light on phones.
   let s=8765; const rnd=()=>{s=(s*48271)%2147483647;return(s-1)/2147483646;};
-  for(let i=0;i<240;i++){
-    const x=(rnd()-.5)*22, y=(rnd()-.5)*12;
-    const m=new THREE.Mesh(new THREE.CircleGeometry(.012+rnd()*.025,7),new THREE.MeshBasicMaterial({color:0xa9bddf,transparent:true,opacity:.18+rnd()*.3}));m.position.set(x,y,-.35);skyGroup.add(m);
+  const fieldCounts=[90,180,330,560], fieldCount=fieldCounts[lessonStep]||90;
+  const guideStars=new THREE.InstancedMesh(new THREE.CircleGeometry(1,7),new THREE.MeshBasicMaterial({color:0xa9bddf,transparent:true,opacity:[.18,.22,.3,.4][lessonStep]||.18,depthWrite:false}),fieldCount);
+  const starDummy=new THREE.Object3D();
+  for(let i=0;i<fieldCount;i++){
+    starDummy.position.set((rnd()-.5)*22,(rnd()-.5)*12,-.35);
+    starDummy.scale.setScalar(.012+rnd()*.025);
+    starDummy.updateMatrix(); guideStars.setMatrixAt(i,starDummy.matrix);
+    const tint=rnd()>.91?new THREE.Color(0x8cb9ff):new THREE.Color(0xdbe6ff); guideStars.setColorAt(i,tint);
   }
+  guideStars.instanceMatrix.needsUpdate=true; if(guideStars.instanceColor)guideStars.instanceColor.needsUpdate=true; skyGroup.add(guideStars);
   for(const [ci,c] of constellations.entries()){
     const offset=compact?compactOffsets[ci]:(chartOffsets[c.id]||[0,0]);
     const localScale=compact ? .52 : 1;
     const positions=c.stars.map((s)=>new THREE.Vector3(s[1]*1.28*localScale+offset[0],s[2]*1.28*localScale+offset[1],0));
     const lines=[];for(const [a,b] of c.lines)lines.push(positions[a],positions[b]);
     const geometry=new THREE.BufferGeometry().setFromPoints(lines);
-    const line=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:c.id===selectedConstellation?0x8ad9ff:0x7890b5,transparent:true,opacity:c.id===selectedConstellation?.62:.12}));
-    line.userData.constellation=c.id;line.visible=showConnections||c.id===selectedConstellation;skyGroup.add(line);
+    const line=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:c.id===selectedConstellation?0x8ad9ff:0x7890b5,transparent:true,opacity:lessonStep===1?.27:.62}));
+    line.userData.constellation=c.id;line.visible=!challenge&&c.id===selectedConstellation&&lessonStep<2;skyGroup.add(line);
     c.stars.forEach((s,i)=>{
       const size=.055+Math.max(0,s[3]-.5)*.058;
       const star=new THREE.Mesh(new THREE.CircleGeometry(size,18),new THREE.MeshBasicMaterial({color: s[0]==='Betelgeuse'||s[0]==='Antares'?0xffa37a:0xf4f2e9,transparent:true,opacity:.95}));
       star.position.copy(positions[i]);star.userData={kind:'star',constellation:c.id,name:s[0]};skyGroup.add(star);clickable.push(star);
       const glow=new THREE.Mesh(new THREE.CircleGeometry(size*2.5,18),new THREE.MeshBasicMaterial({color:0x9bc9ff,transparent:true,opacity:.12,depthWrite:false}));glow.position.copy(positions[i]);glow.position.z=-.015;skyGroup.add(glow);
-      if(c.id===selectedConstellation&&!compact)labelNodes.set(star,makeLabel(s[0],'#9ce2ff',true));
+      if(c.id===selectedConstellation&&!compact&&!challenge&&lessonStep<3)labelNodes.set(star,makeLabel(s[0],'#9ce2ff',true));
     });
     const center=positions.reduce((a,b)=>a.add(b),new THREE.Vector3()).multiplyScalar(1/positions.length);
     const anchor=new THREE.Object3D();anchor.position.copy(center);anchor.userData={kind:'constellation',constellation:c.id};skyGroup.add(anchor);clickable.push(anchor);
-    const name=makeLabel(c.name.toUpperCase(),c.id===selectedConstellation?'#9ce2ff':'#becbe0');labelNodes.set(anchor,name);
+    if(!challenge&&lessonStep<3){const name=makeLabel(c.name.toUpperCase(),c.id===selectedConstellation?'#9ce2ff':'#becbe0');labelNodes.set(anchor,name);}
   }
 }
 
@@ -136,6 +148,7 @@ function projectLabels(){
 function showToast(text){const el=$('#toast');el.textContent=text;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),2400);}
 function activeC(){return constellations.find(c=>c.id===selectedConstellation)||constellations[0];}
 function activeP(){return planets.find(p=>p.name===selectedPlanet)||planets[2];}
+function setLessonStep(step){lessonStep=Math.max(0,Math.min(lessonStages.length-1,step));challenge=false;document.querySelectorAll('.lesson-step').forEach(button=>{const selected=Number(button.dataset.step)===lessonStep;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));});$('#lessonStepCount').textContent=`STEP ${lessonStep+1} OF ${lessonStages.length}`;$('#lessonCaption').textContent=lessonStages[lessonStep].caption;addSky();updateContent();}
 
 function renderList(){
   const list=$('#itemList');list.innerHTML='';const rows=mode==='sky'?constellations.filter(c=>filter==='all'||c.hemi===filter):planets;
@@ -145,7 +158,7 @@ function renderList(){
     const row=document.createElement('button');row.className=`item-row${selected?' selected':''}`;row.setAttribute('role','option');row.setAttribute('aria-selected',String(selected));
     row.innerHTML=mode==='sky'?`<span class="item-number">0${index+1}</span><span class="item-glyph">${index===0?'⌁':index===1?'✣':index===2?'⌘':'✦'}</span><span class="item-name">${item.name}<small>${item.title} · ${item.season}</small></span><span class="item-arrow">↗</span>`:`<span class="planet-swatch" style="--planet:${new THREE.Color(item.color).getStyle()}"></span><span class="item-name">${item.name}<small>${item.type}</small></span><span class="item-arrow">↗</span>`;
     row.addEventListener('click',()=>{
-      if(mode==='sky'){selectedConstellation=item.id;showConnections=true;if(challenge&&item.id===challengeTarget){challenge=false;showToast(`Well spotted — that was ${item.name}!`);}else if(challenge&&item.id!==challengeTarget)showToast('Not quite—look for the pattern in the sky.');addSky();renderList();updateContent();}
+      if(mode==='sky'){selectedConstellation=item.id;showConnections=true;if(challenge&&item.id===challengeTarget){challenge=false;showToast(`Well spotted — that was ${item.name}!`);}else if(challenge&&item.id!==challengeTarget)showToast('Not quite—look for the pattern in the sky.');else lessonStep=0;addSky();renderList();updateContent();}
       else{selectedPlanet=item.name;renderList();updateContent();highlightPlanet();}
     });list.append(row);
   });
@@ -162,7 +175,7 @@ function updateContent(){
   $('#footerHint').textContent=sky?'6 CONSTELLATIONS IN VIEW':'8 PLANETS · 1 STAR';$('#scaleNote').textContent=sky?'SCHEMATIC STAR POSITIONS':'SIZES & DISTANCES COMPRESSED';
   $('#panelKicker').textContent=sky?'LEARN THE SKY':'OUR SOLAR SYSTEM';$('#panelTitle').textContent=sky?'Constellations':'Planets & Sun';
   $('#panelIntro').textContent=sky?(challenge?`Find the outline of ${constellations.find(x=>x.id===challengeTarget)?.title}. Pick its constellation name to check your answer.`:c.story):'Pick a world to see what makes it special. Drag to change your vantage point; zoom in for a closer look.';
-  $('#filterRow').style.display=sky?'flex':'none';$('#factLabel').textContent=sky?'DID YOU KNOW':'A LITTLE CONTEXT';$('#factText').textContent=sky?facts[factIndex%facts.length]:p.fact;
+  $('#filterRow').style.display=sky?'flex':'none';$('#lessonSteps').style.display=sky?'block':'none';$('#factLabel').textContent=sky?'DID YOU KNOW':'A LITTLE CONTEXT';$('#factText').textContent=sky?facts[factIndex%facts.length]:p.fact;
   $('#sceneCaption').innerHTML=sky?'<span class="caption-dot"></span> STARS ARE SHOWN AS THEY APPEAR FROM EARTH':'<span class="caption-dot"></span> THE PLANETS MOVE AROUND THE SUN';
   $('#compass').style.display=sky?'flex':'none';$('#canvasHint').innerHTML=sky?'<span>↔</span> DRAG TO EXPLORE <span class="hint-divider">·</span> SCROLL TO ZOOM':'<span>↔</span> DRAG TO ORBIT <span class="hint-divider">·</span> SCROLL TO ZOOM';
   $('#missionAction').setAttribute('aria-label',sky?'Start a new constellation challenge':'Select a planet');
@@ -176,6 +189,7 @@ function setMode(next){if(mode===next)return;mode=next;showConnections=false;cha
 
 document.querySelectorAll('.mode-button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 document.querySelectorAll('.filter-chip').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.filter-chip').forEach(x=>x.classList.toggle('selected',x===b));renderList();}));
+document.querySelectorAll('.lesson-step').forEach(button=>button.addEventListener('click',()=>setLessonStep(Number(button.dataset.step))));
 $('#missionAction').addEventListener('click',()=>{
   if(mode==='sky'){
     const choices=constellations.filter(c=>c.id!==selectedConstellation);const target=choices[Math.floor(Math.random()*choices.length)];challengeTarget=target.id;challenge=true;showConnections=false;selectedConstellation='';addSky();updateContent();showToast('Look carefully, then choose its name from the list.');
