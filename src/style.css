@@ -3,3 +3,33 @@
 @media(max-width:1050px){.app-shell{padding:0 32px}.explorer-grid{grid-template-columns:minmax(0,1fr) 285px;gap:12px}.scene-wrap{height:50vh}.side-panel{padding:18px 14px}.item-row{padding:7px 6px}}
 @media(max-width:760px){.app-shell{padding:0 17px}.topbar{height:65px}.brand{font-size:12px;gap:7px}.brand-mark{font-size:20px}.about-button{font-size:0}.about-button span{font-size:16px}.mode-button{padding:8px 9px;font-size:10px}.mode-button span{margin-right:3px}.intro-row{padding:31px 0 20px;display:block}.intro-copy h1{font-size:40px;margin:13px 0 8px}.desktop-break{display:none}.intro-copy p{font-size:12px;max-width:440px}.mission-card{margin-top:17px;width:100%;padding:10px 12px}.mission-icon{font-size:16px}.mission-title{font-size:12px}.explorer-grid{grid-template-columns:1fr;gap:10px}.viewer-card{order:0}.scene-wrap{height:min(52vh,440px);height:min(52dvh,440px);min-height:300px}.side-panel{order:1;padding:16px 14px}.panel-heading h2{font-size:19px}.panel-intro{min-height:0;margin:9px 0 10px}.item-list{display:grid;grid-template-columns:1fr 1fr;max-height:230px;gap:4px}.item-row{min-width:0;padding:7px 5px;gap:5px}.item-number{display:none}.item-glyph{width:18px;height:18px;flex:0 0 auto}.item-name{font-size:10px}.item-name small{font-size:8px}.fact-card{margin-top:13px}.viewer-topline{height:41px;padding:0 10px}.view-label{font-size:8px;gap:6px}.view-subtitle{font-size:7px}.viewer-footer{height:33px;padding:0 10px;font-size:7px}.scene-caption{left:11px;top:12px;font-size:7px}.canvas-hint{left:11px;bottom:15px;font-size:7px}.viewer-controls{right:9px;bottom:9px;gap:4px}.icon-button{width:27px;height:27px}.compass{right:12px;top:12px}.page-footer{padding:18px 2px 22px;font-size:7px}.toast{max-width:calc(100vw - 50px);font-size:10px;white-space:normal;text-align:center;width:max-content}.about-dialog{padding:28px 24px}}
 @media(max-width:380px){.app-shell{padding:0 12px}.mode-button{padding:7px 6px;font-size:9px}.mode-button span{font-size:13px}.intro-copy h1{font-size:36px}.scene-wrap{min-height:280px}.view-subtitle{display:none}.item-row{gap:4px}.item-glyph{width:16px}}
+
+/* Keep the sky chart dominant; learning tools stay compact and close at hand. */
+@media(min-width:761px){
+  .app-shell{max-width:1760px;padding:0 36px}
+  .intro-row{padding:20px 0 14px;align-items:center}
+  .intro-copy .eyebrow,.intro-copy p{display:none}
+  .intro-copy h1{font-size:clamp(28px,3vw,38px);margin:0;letter-spacing:-.045em}
+  .intro-copy .desktop-break{display:none}
+  .explorer-grid{grid-template-columns:minmax(0,1fr) 270px;gap:12px}
+  .scene-wrap{height:calc(100dvh - 245px);min-height:460px;max-height:900px}
+  .side-panel{padding:15px 13px 12px}
+  .side-panel .panel-intro,.side-panel .fact-card{display:none}
+  .item-list{flex:1;min-height:0;max-height:none;margin-top:8px}
+  .lesson-steps{margin:8px 0 2px;padding:8px 7px 7px}
+  .lesson-progress{gap:3px;margin-top:6px}
+  .lesson-step{gap:3px;min-height:28px}
+  .lesson-step small{font-size:8px}
+  .lesson-caption{margin-top:5px}
+}
+@media(max-width:760px){
+  .intro-row{padding:22px 0 14px}
+  .intro-copy .eyebrow,.intro-copy p{display:none}
+  .intro-copy h1{font-size:32px;margin:0;letter-spacing:-.045em}
+  .intro-copy .desktop-break{display:none}
+  .mission-card{margin-top:12px}
+  .scene-wrap{height:min(64dvh,580px);min-height:340px}
+  .side-panel .panel-intro,.side-panel .fact-card{display:none}
+  .item-list{margin-top:8px}
+  .lesson-steps{margin:7px 0 3px}
+}
