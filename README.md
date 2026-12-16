@@ -2,6 +2,12 @@
 
 A responsive, interactive field guide to the solar system and familiar constellations. Built as a small Three.js + Vite demo; it runs locally and does not need a live astronomy API.
 
+## Live demo
+
+https://iamnotaturtle.github.io/star-atlas/
+
+The `main` branch deploys automatically via GitHub Actions.
+
 ## Run it
 
 ```sh
