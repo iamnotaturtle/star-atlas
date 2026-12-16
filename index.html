@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d18" />
+    <meta name="description" content="A hands-on guide to the planets and the patterns in our night sky." />
+    <title>Star Atlas — Find your place in the sky</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Star Atlas home"><span class="brand-mark">✳</span><span>STAR<span class="brand-light">ATLAS</span></span></a>
+        <nav class="mode-switch" aria-label="Explore mode">
+          <button class="mode-button active" data-mode="sky"><span>✦</span> Night sky</button>
+          <button class="mode-button" data-mode="system"><span>◎</span> Solar system</button>
+        </nav>
+        <button class="about-button" id="aboutButton">About this atlas <span>↗</span></button>
+      </header>
+
+      <main>
+        <section class="intro-row">
+          <div class="intro-copy">
+            <div class="eyebrow"><span class="live-dot"></span><span id="eyebrowText">A FIELD GUIDE TO THE NIGHT SKY</span></div>
+            <h1 id="pageTitle">The sky is full<br class="desktop-break" /> of <em>stories.</em></h1>
+            <p id="pageDescription">Connect the stars. Learn the patterns. Find your way around the night sky, one constellation at a time.</p>
+          </div>
+          <div class="mission-card" id="missionCard">
+            <div class="mission-icon">⌖</div>
+            <div><div class="mission-kicker" id="missionKicker">TONIGHT’S CHALLENGE</div><div class="mission-title" id="missionTitle">Can you find Orion?</div></div>
+            <button class="mission-action" id="missionAction" aria-label="Start a new challenge">↗</button>
+          </div>
+        </section>
+
+        <section class="explorer-grid">
+          <div class="viewer-card">
+            <div class="viewer-topline"><div class="view-label"><span class="view-icon">✦</span><span id="viewLabel">CELESTIAL CHART</span><span class="view-divider">/</span><span class="view-subtitle" id="viewSubtitle">NORTHERN HEMISPHERE</span></div><button class="icon-button fullscreen-button" id="fullscreenButton" aria-label="Toggle full screen">⛶</button></div>
+            <div class="scene-wrap" id="sceneWrap">
+              <canvas id="skyCanvas" aria-label="Interactive star atlas. Drag to explore; pinch or scroll to zoom."></canvas>
+              <div class="scene-vignette"></div>
+              <div id="labelsLayer" class="labels-layer" aria-hidden="true"></div>
+              <div class="compass" id="compass"><span>N</span><i></i><span>S</span></div>
+              <div class="scene-caption" id="sceneCaption"><span class="caption-dot"></span> STARS ARE SHOWN AS THEY APPEAR FROM EARTH</div>
+              <div class="viewer-controls"><button class="icon-button" id="zoomOut" aria-label="Zoom out">−</button><button class="icon-button" id="zoomIn" aria-label="Zoom in">+</button><span class="control-separator"></span><button class="icon-button" id="resetView" aria-label="Reset view">⤾</button></div>
+              <div class="canvas-hint" id="canvasHint"><span>↔</span> DRAG TO EXPLORE <span class="hint-divider">·</span> SCROLL TO ZOOM</div>
+              <div class="toast" id="toast" role="status"></div>
+            </div>
+            <div class="viewer-footer"><span><span class="footer-dot"></span> <span id="footerHint">6 CONSTELLATIONS IN VIEW</span></span><span id="scaleNote">SCHEMATIC STAR POSITIONS</span></div>
+          </div>
+
+          <aside class="side-panel">
+            <div class="panel-heading"><div><div class="panel-kicker" id="panelKicker">LEARN THE SKY</div><h2 id="panelTitle">Constellations</h2></div><span class="count-pill" id="countPill">06</span></div>
+            <p class="panel-intro" id="panelIntro">A few bright stars can become a hunter, a queen, or a great bear. Choose a pattern to trace it across the sky.</p>
+            <div class="filter-row" id="filterRow"><button class="filter-chip selected" data-filter="all">All patterns</button><button class="filter-chip" data-filter="north">Northern</button><button class="filter-chip" data-filter="south">Southern</button></div>
+            <div class="item-list" id="itemList" role="listbox" aria-label="Choose a constellation"></div>
+            <div class="fact-card"><div class="fact-top"><span class="fact-star">✦</span><span class="fact-label" id="factLabel">DID YOU KNOW</span><span class="fact-arrows"><button id="prevFact" aria-label="Previous fact">←</button><button id="nextFact" aria-label="Next fact">→</button></span></div><p id="factText">Constellations are patterns we see from Earth. Their stars can be hundreds of light-years apart.</p></div>
+          </aside>
+        </section>
+        <footer class="page-footer"><span>MADE FOR CURIOUS MINDS</span><span>LOOK UP. FIND YOUR WAY.</span></footer>
+      </main>
+    </div>
+    <dialog id="aboutDialog" class="about-dialog"><button class="dialog-close" id="closeDialog" aria-label="Close">×</button><div class="eyebrow"><span class="live-dot"></span> ABOUT THE PROJECT</div><h2>A pocket-sized<br><em>universe.</em></h2><p>Star Atlas is an interactive field guide built to make the night sky feel a little more familiar. Explore a schematic solar system, trace constellation patterns, and learn a few stories along the way.</p><p class="dialog-note">The star chart is an educational sketch, not a live planetarium. Distances and sizes are compressed so the shapes are easier to see.</p><button id="dialogDone" class="primary-button">Back to exploring <span>↗</span></button></dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
