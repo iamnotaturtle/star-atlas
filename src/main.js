@@ -23,13 +23,6 @@ const planets = [
   { name:'Neptune', type:'Ice giant', radius:.36, orbit:9.75, color:0x5c87e8, period:60, fact:'Neptune has supersonic winds and takes about 165 Earth years to orbit the Sun.' }
 ];
 
-const facts = [
-  'Constellations are patterns we see from Earth. Their stars can be hundreds of light-years apart.',
-  'The International Astronomical Union recognizes 88 constellations that cover the whole sky.',
-  'The stars in a constellation only look close together from our point of view. Space has a third dimension, too.',
-  'Polaris is not the brightest star. It is useful because it lies close to the north celestial pole.'
-];
-
 const $ = (s) => document.querySelector(s);
 const canvas = $('#skyCanvas');
 const scene = new THREE.Scene();
@@ -70,7 +63,7 @@ const labelNodes = new Map();
 const brightStarShape = new THREE.Shape();
 brightStarShape.moveTo(0, 1); brightStarShape.lineTo(.12, .12); brightStarShape.lineTo(1, 0); brightStarShape.lineTo(.12, -.12); brightStarShape.lineTo(0, -1); brightStarShape.lineTo(-.12, -.12); brightStarShape.lineTo(-1, 0); brightStarShape.lineTo(-.12, .12); brightStarShape.closePath();
 const brightStarGeometry = new THREE.ShapeGeometry(brightStarShape);
-let mode = 'sky'; let selectedConstellation = 'orion'; let selectedPlanet = 'Earth'; let filter = 'all'; let showConnections = false; let challenge = false; let challengeTarget = 'orion'; let lessonStep = 0; let factIndex = 0; let toastTimer; let compactLayout=false;
+let mode = 'sky'; let selectedConstellation = 'orion'; let selectedPlanet = 'Earth'; let filter = 'all'; let showConnections = false; let challenge = false; let challengeTarget = 'orion'; let lessonStep = 0; let toastTimer; let compactLayout=false;
 const lessonStages=[
   {name:'Connect',caption:'See the full pattern and learn its brightest stars.'},
   {name:'Trace',caption:'Follow the fading lines, then try to picture the shape.'},
@@ -88,6 +81,7 @@ function addSky(){
   const chartOffsets={orion:[-4.9,.65],ursa:[-2.5,2.25],cassiopeia:[1.55,2.35],cygnus:[5.0,.55],scorpius:[4.05,-1.85],crux:[-1.8,-2.4]};
   const aspect=canvas.clientHeight>0?canvas.clientWidth/canvas.clientHeight:window.innerWidth/window.innerHeight;
   const compact=aspect<1.1;compactLayout=compact;
+  const markerScale=Math.min(1,468/Math.max(1,canvas.clientHeight));
   const compactOffsets=[[-1.75,3.45],[1.75,3.45],[-1.75,0],[1.75,0],[-1.75,-3.45],[1.75,-3.45]];
   // A denser star field is revealed at each learning step; instancing keeps it light on phones.
   let s=8765; const rnd=()=>{s=(s*48271)%2147483647;return(s-1)/2147483646;};
@@ -110,13 +104,13 @@ function addSky(){
     const line=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:c.id===selectedConstellation?0x8ad9ff:0x7890b5,transparent:true,opacity:lessonStep===1?.27:.62}));
     line.userData.constellation=c.id;line.visible=!challenge&&c.id===selectedConstellation&&lessonStep<2;skyGroup.add(line);
     c.stars.forEach((s,i)=>{
-      const size=.055+Math.max(0,s[3]-.5)*.058;
+      const size=(.055+Math.max(0,s[3]-.5)*.058)*markerScale;
       const redStar=['Betelgeuse','Antares'].includes(s[0]);
       const blueStar=['Rigel','Bellatrix','Mintaka','Alnitak','Saiph','Deneb','Mimosa','Acrux'].includes(s[0]);
       const star=new THREE.Mesh(s[3]>=1?brightStarGeometry:new THREE.CircleGeometry(size,18),new THREE.MeshBasicMaterial({color:redStar?0xffad84:blueStar?0xc9e5ff:0xf4f2e9,transparent:true,opacity:.95}));
       if(s[3]>=1)star.scale.setScalar(size);
       star.position.copy(positions[i]);star.userData={kind:'star',constellation:c.id,name:s[0]};skyGroup.add(star);clickable.push(star);
-      const glow=new THREE.Mesh(new THREE.CircleGeometry(size*2.5,18),new THREE.MeshBasicMaterial({color:0x9bc9ff,transparent:true,opacity:.12,depthWrite:false}));glow.position.copy(positions[i]);glow.position.z=-.015;skyGroup.add(glow);
+      const glow=new THREE.Mesh(new THREE.CircleGeometry(size*1.9,18),new THREE.MeshBasicMaterial({color:0x9bc9ff,transparent:true,opacity:.07,depthWrite:false}));glow.position.copy(positions[i]);glow.position.z=-.015;skyGroup.add(glow);
       if(c.id===selectedConstellation&&!compact&&!challenge&&lessonStep<3)labelNodes.set(star,makeLabel(s[0],'#9ce2ff',true));
     });
     const center=positions.reduce((a,b)=>a.add(b),new THREE.Vector3()).multiplyScalar(1/positions.length);
@@ -183,7 +177,7 @@ function updateContent(){
   $('#footerHint').textContent=sky?'6 CONSTELLATIONS IN VIEW':'8 PLANETS · 1 STAR';$('#scaleNote').textContent=sky?'SCHEMATIC STAR POSITIONS':'SIZES & DISTANCES COMPRESSED';
   $('#panelKicker').textContent=sky?'LEARN THE SKY':'OUR SOLAR SYSTEM';$('#panelTitle').textContent=sky?'Constellations':'Planets & Sun';
   $('#panelIntro').textContent=sky?(challenge?`Find the outline of ${constellations.find(x=>x.id===challengeTarget)?.title}. Pick its constellation name to check your answer.`:c.story):'Pick a world to see what makes it special. Drag to change your vantage point; zoom in for a closer look.';
-  $('#filterRow').style.display=sky?'flex':'none';$('#lessonSteps').style.display=sky?'block':'none';$('#factLabel').textContent=sky?'DID YOU KNOW':'A LITTLE CONTEXT';$('#factText').textContent=sky?facts[factIndex%facts.length]:p.fact;
+  $('#filterRow').style.display=sky?'flex':'none';$('#lessonSteps').style.display=sky?'block':'none';
   $('#sceneCaption').innerHTML=sky?'<span class="caption-dot"></span> STARS ARE SHOWN AS THEY APPEAR FROM EARTH':'<span class="caption-dot"></span> THE PLANETS MOVE AROUND THE SUN';
   $('#compass').style.display=sky?'flex':'none';$('#canvasHint').innerHTML=sky?'<span>↔</span> DRAG TO EXPLORE <span class="hint-divider">·</span> SCROLL TO ZOOM':'<span>↔</span> DRAG TO ORBIT <span class="hint-divider">·</span> SCROLL TO ZOOM';
   $('#missionAction').setAttribute('aria-label',sky?'Start a new constellation challenge':'Select a planet');
@@ -206,7 +200,6 @@ $('#missionAction').addEventListener('click',()=>{
 });
 $('#zoomIn').addEventListener('click',()=>{camera.position.multiplyScalar(.82);controls.update();});$('#zoomOut').addEventListener('click',()=>{camera.position.multiplyScalar(1.22);controls.update();});
 $('#resetView').addEventListener('click',()=>{camera.position.set(0,0,mode==='sky'?13:20);controls.target.set(0,0,0);controls.update();});
-$('#prevFact').addEventListener('click',()=>{factIndex=(factIndex+facts.length-1)%facts.length;updateContent();});$('#nextFact').addEventListener('click',()=>{factIndex++;updateContent();});
 $('#fullscreenButton').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await $('#sceneWrap').requestFullscreen();else await document.exitFullscreen();}catch{showToast('Full screen is not available in this browser.');}});
 const dialog=$('#aboutDialog');$('#aboutButton').addEventListener('click',()=>dialog.showModal());$('#closeDialog').addEventListener('click',()=>dialog.close());$('#dialogDone').addEventListener('click',()=>dialog.close());
 canvas.addEventListener('pointerdown',(event)=>{pointerStart={x:event.clientX,y:event.clientY};});
