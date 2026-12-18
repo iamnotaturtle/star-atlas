@@ -33,3 +33,48 @@
   .item-list{margin-top:8px}
   .lesson-steps{margin:7px 0 3px}
 }
+
+/* Immersive atlas: the sky is the canvas, with controls as quiet overlays. */
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#050914}
+.app-shell{width:100%;max-width:none;height:100dvh;padding:0;margin:0}
+.topbar{height:54px;padding:0 20px;border-bottom:1px solid rgba(210,220,244,.09);background:rgba(6,10,19,.72);backdrop-filter:blur(12px);position:relative;z-index:10}
+.about-button{font-size:0}.about-button span{font-size:17px}
+main{height:calc(100dvh - 54px)}
+.intro-row,.page-footer{display:none!important}
+.explorer-grid{display:block;position:relative;width:100%;height:100%;}
+.viewer-card{position:absolute;inset:0;border:0;border-radius:0;background:#050914}
+.viewer-topline{position:absolute;z-index:4;left:0;right:0;top:0;height:38px;padding:0 18px;background:linear-gradient(180deg,rgba(5,9,18,.48),transparent);border:0;pointer-events:none}
+.view-label{opacity:.62;font-size:8px}.view-label .view-icon{font-size:12px}.viewer-topline .fullscreen-button{pointer-events:auto;opacity:.72}
+.scene-wrap{position:absolute;inset:0;height:100%;min-height:0;max-height:none;background:radial-gradient(ellipse at 50% 46%,#0b1424,#050914 72%)}
+.scene-vignette{background:radial-gradient(ellipse at center,transparent 55%,rgba(2,5,11,.28) 100%)}
+.scene-caption,.canvas-hint{display:none}
+.viewer-footer{display:none}
+.sky-menu-button{position:absolute;z-index:5;right:16px;top:52px;border:1px solid rgba(180,207,235,.18);border-radius:9px;padding:9px 12px;color:#e3eaf5;background:rgba(9,16,28,.78);backdrop-filter:blur(12px);font:500 11px 'DM Sans';cursor:pointer;box-shadow:0 6px 24px #0004}
+.sky-menu-button:first-letter{color:var(--cyan)}
+.side-panel.sky-menu{position:absolute;z-index:6;right:16px;top:98px;width:min(270px,calc(100vw - 32px));max-height:calc(100% - 122px);padding:14px 12px 10px;border:1px solid rgba(180,207,235,.17);border-radius:12px;background:rgba(8,14,24,.91);backdrop-filter:blur(18px);box-shadow:0 18px 55px #0008;opacity:0;visibility:hidden;transform:translateY(-5px);transition:opacity .16s,transform .16s,visibility .16s}
+.side-panel.sky-menu.open{opacity:1;visibility:visible;transform:translateY(0)}
+.sky-menu .panel-heading h2{font-size:17px}.sky-menu .panel-intro,.sky-menu .fact-card{display:none}
+.sky-menu .filter-row{margin:10px 0 6px}.sky-menu .filter-chip{padding:5px 9px;font-size:9px}
+.sky-menu .item-list{display:flex;max-height:min(42vh,390px);min-height:0;margin:0;overflow:auto}
+.sky-menu .item-row{padding:7px 8px}.sky-menu .item-name{font-size:11px}.sky-menu .item-name small{font-size:8px}
+.mission-card{position:absolute;z-index:4;left:16px;top:50px;width:auto;min-width:0;max-width:220px;padding:8px 9px;gap:8px;border-radius:9px;background:rgba(9,16,28,.68);backdrop-filter:blur(10px);box-shadow:none}
+.mission-icon{font-size:14px}.mission-kicker{display:none}.mission-title{font-size:10px}.mission-action{width:26px;height:26px;font-size:15px}
+.lesson-steps{position:absolute;z-index:4;left:50%;bottom:14px;transform:translateX(-50%);width:min(370px,calc(100% - 150px));margin:0;padding:7px 9px 6px;border-color:rgba(180,207,235,.14);border-radius:10px;background:rgba(8,14,24,.76);backdrop-filter:blur(14px);box-shadow:0 8px 26px #0004}
+.lesson-heading{font-size:7px}.lesson-progress{margin-top:4px;gap:4px}.lesson-step{min-height:27px;font-size:9px}.lesson-step span{width:14px;height:14px;font-size:7px}.lesson-caption{display:none}
+.viewer-controls{right:16px;bottom:17px;background:rgba(8,14,24,.76);backdrop-filter:blur(12px)}
+.compass{right:20px;top:112px;opacity:.65}
+.scene-label{font-size:8px}.scene-label.label-small{font-size:7px}
+.solar-mode .sky-menu{display:block}
+@media(max-width:760px){
+  .topbar{height:48px;padding:0 12px}.brand{font-size:10px}.brand-mark{font-size:17px}.mode-button{padding:7px 8px;font-size:9px}.mode-button span{font-size:12px}
+  main{height:calc(100dvh - 48px)}
+  .viewer-topline{height:32px;padding:0 11px}.view-label{font-size:7px}.fullscreen-button{width:26px;height:26px}
+  .sky-menu-button{right:10px;top:42px;padding:8px 10px;font-size:10px}
+  .side-panel.sky-menu{right:10px;top:84px;width:min(260px,calc(100vw - 20px));max-height:calc(100% - 100px)}
+  .mission-card{left:10px;top:42px;max-width:165px;padding:6px 7px;gap:5px}.mission-title{font-size:9px}.mission-icon{font-size:12px}.mission-action{width:23px;height:23px}
+  .lesson-steps{bottom:10px;width:min(340px,calc(100% - 105px));padding:6px 6px 5px}.lesson-heading{font-size:6px}.lesson-step{min-height:25px;padding:3px 1px;gap:3px}.lesson-step small{font-size:8px}
+  .viewer-controls{right:10px;bottom:10px;gap:3px;padding:4px}.icon-button{width:25px;height:25px}
+  .compass{right:15px;top:98px}
+}
+@media(max-width:380px){.mode-button{padding:6px 5px}.mode-button span{font-size:11px}.brand{gap:5px}.lesson-steps{width:calc(100% - 94px)}.lesson-heading{letter-spacing:.05em}}

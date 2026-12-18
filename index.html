@@ -28,11 +28,6 @@
             <h1 id="pageTitle">The sky is full<br class="desktop-break" /> of <em>stories.</em></h1>
             <p id="pageDescription">Connect the stars. Learn the patterns. Find your way around the night sky, one constellation at a time.</p>
           </div>
-          <div class="mission-card" id="missionCard">
-            <div class="mission-icon">⌖</div>
-            <div><div class="mission-kicker" id="missionKicker">TONIGHT’S CHALLENGE</div><div class="mission-title" id="missionTitle">Can you find Orion?</div></div>
-            <button class="mission-action" id="missionAction" aria-label="Start a new challenge">↗</button>
-          </div>
         </section>
 
         <section class="explorer-grid">
@@ -42,6 +37,28 @@
               <canvas id="skyCanvas" aria-label="Interactive star atlas. Drag to explore; pinch or scroll to zoom."></canvas>
               <div class="scene-vignette"></div>
               <div id="labelsLayer" class="labels-layer" aria-hidden="true"></div>
+              <button class="sky-menu-button" id="skyMenuButton" aria-expanded="false" aria-controls="skyMenu">☰ <span id="skyMenuName">Orion</span></button>
+              <aside class="side-panel sky-menu" id="skyMenu" aria-label="Sky controls">
+                <div class="panel-heading"><div><div class="panel-kicker" id="panelKicker">LEARN THE SKY</div><h2 id="panelTitle">Constellations</h2></div><span class="count-pill" id="countPill">06</span></div>
+                <p class="panel-intro" id="panelIntro">Choose a pattern to explore.</p>
+                <div class="filter-row" id="filterRow"><button class="filter-chip selected" data-filter="all">All</button><button class="filter-chip" data-filter="north">North</button><button class="filter-chip" data-filter="south">South</button></div>
+                <div class="item-list" id="itemList" role="listbox" aria-label="Choose a constellation"></div>
+              </aside>
+              <div class="mission-card" id="missionCard">
+                <div class="mission-icon">⌖</div>
+                <div><div class="mission-kicker" id="missionKicker">CHALLENGE</div><div class="mission-title" id="missionTitle">Can you find Orion?</div></div>
+                <button class="mission-action" id="missionAction" aria-label="Start a new challenge">↗</button>
+              </div>
+              <div class="lesson-steps" id="lessonSteps" aria-label="Constellation learning steps">
+                <div class="lesson-heading"><span>LEARN THIS PATTERN</span><span id="lessonStepCount">1 / 4</span></div>
+                <div class="lesson-progress" id="lessonProgress" role="group" aria-label="Choose a learning step">
+                  <button class="lesson-step selected" data-step="0" aria-label="Step 1: Connect the stars" aria-pressed="true"><span>1</span><small>Connect</small></button>
+                  <button class="lesson-step" data-step="1" aria-label="Step 2: Fade the lines" aria-pressed="false"><span>2</span><small>Trace</small></button>
+                  <button class="lesson-step" data-step="2" aria-label="Step 3: See the stars" aria-pressed="false"><span>3</span><small>Recall</small></button>
+                  <button class="lesson-step" data-step="3" aria-label="Step 4: Find it in the sky" aria-pressed="false"><span>4</span><small>Find</small></button>
+                </div>
+                <p class="lesson-caption" id="lessonCaption">See the full pattern and learn its brightest stars.</p>
+              </div>
               <div class="compass" id="compass"><span>N</span><i></i><span>S</span></div>
               <div class="scene-caption" id="sceneCaption"><span class="caption-dot"></span> STARS ARE SHOWN AS THEY APPEAR FROM EARTH</div>
               <div class="viewer-controls"><button class="icon-button" id="zoomOut" aria-label="Zoom out">−</button><button class="icon-button" id="zoomIn" aria-label="Zoom in">+</button><span class="control-separator"></span><button class="icon-button" id="resetView" aria-label="Reset view">⤾</button></div>
@@ -51,23 +68,6 @@
             <div class="viewer-footer"><span><span class="footer-dot"></span> <span id="footerHint">6 CONSTELLATIONS IN VIEW</span></span><span id="scaleNote">SCHEMATIC STAR POSITIONS</span></div>
           </div>
 
-          <aside class="side-panel">
-            <div class="panel-heading"><div><div class="panel-kicker" id="panelKicker">LEARN THE SKY</div><h2 id="panelTitle">Constellations</h2></div><span class="count-pill" id="countPill">06</span></div>
-            <p class="panel-intro" id="panelIntro">A few bright stars can become a hunter, a queen, or a great bear. Choose a pattern to trace it across the sky.</p>
-            <div class="filter-row" id="filterRow"><button class="filter-chip selected" data-filter="all">All patterns</button><button class="filter-chip" data-filter="north">Northern</button><button class="filter-chip" data-filter="south">Southern</button></div>
-            <div class="lesson-steps" id="lessonSteps" aria-label="Constellation learning steps">
-              <div class="lesson-heading"><span>LEARN THIS PATTERN</span><span id="lessonStepCount">STEP 1 OF 4</span></div>
-              <div class="lesson-progress" id="lessonProgress" role="group" aria-label="Choose a learning step">
-                <button class="lesson-step selected" data-step="0" aria-label="Step 1: Connect the stars" aria-pressed="true"><span>1</span><small>Connect</small></button>
-                <button class="lesson-step" data-step="1" aria-label="Step 2: Fade the lines" aria-pressed="false"><span>2</span><small>Trace</small></button>
-                <button class="lesson-step" data-step="2" aria-label="Step 3: See the stars" aria-pressed="false"><span>3</span><small>Stars</small></button>
-                <button class="lesson-step" data-step="3" aria-label="Step 4: Find it in the sky" aria-pressed="false"><span>4</span><small>Night sky</small></button>
-              </div>
-              <p class="lesson-caption" id="lessonCaption">See the full pattern and learn its brightest stars.</p>
-            </div>
-            <div class="item-list" id="itemList" role="listbox" aria-label="Choose a constellation"></div>
-            <div class="fact-card"><div class="fact-top"><span class="fact-star">✦</span><span class="fact-label" id="factLabel">DID YOU KNOW</span><span class="fact-arrows"><button id="prevFact" aria-label="Previous fact">←</button><button id="nextFact" aria-label="Next fact">→</button></span></div><p id="factText">Constellations are patterns we see from Earth. Their stars can be hundreds of light-years apart.</p></div>
-          </aside>
         </section>
         <footer class="page-footer"><span>MADE FOR CURIOUS MINDS</span><span>LOOK UP. FIND YOUR WAY.</span></footer>
       </main>
