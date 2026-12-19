@@ -78,3 +78,17 @@ main{height:calc(100dvh - 54px)}
   .compass{right:15px;top:98px}
 }
 @media(max-width:380px){.mode-button{padding:6px 5px}.mode-button span{font-size:11px}.brand{gap:5px}.lesson-steps{width:calc(100% - 94px)}.lesson-heading{letter-spacing:.05em}}
+.topline-actions{display:flex;align-items:center;gap:7px;pointer-events:auto}
+.flight-button{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(180,207,235,.16);border-radius:7px;background:rgba(9,16,28,.67);color:#c5d4e5;font:500 10px 'DM Sans';cursor:pointer;backdrop-filter:blur(10px)}
+.flight-button:first-letter{color:var(--cyan)}
+.flight-button[aria-pressed="true"]{color:#d9f1ff;background:#153049;border-color:#8fd5fa70}
+.flight-button span{font-size:10px}
+.flight-mode .sky-menu-button,.flight-mode .lesson-steps,.flight-mode .compass,.flight-mode .scene-caption,.flight-mode .canvas-hint{display:none!important}
+.flight-mode .viewer-controls{display:none}
+.flight-mode #skyCanvas{cursor:grab}
+.flight-mode #skyCanvas:active{cursor:grabbing}
+.viewer-card:fullscreen{width:100vw;height:100dvh;inset:0;background:#02050b}
+.solar-mode .flight-button{display:none}
+.flight-hint{display:none;position:absolute;z-index:4;left:50%;bottom:15px;transform:translateX(-50%);padding:7px 10px;border:1px solid rgba(180,207,235,.12);border-radius:8px;background:rgba(8,14,24,.6);color:#aab8c9;font:8px var(--mono);letter-spacing:.1em;white-space:nowrap;pointer-events:none}
+.flight-mode .flight-hint{display:block}
+@media(max-width:760px){.topline-actions{gap:4px}.flight-button{padding:6px 8px;font-size:9px}.flight-button span{font-size:9px}.viewer-card:fullscreen .viewer-topline{height:40px;padding:0 12px}}

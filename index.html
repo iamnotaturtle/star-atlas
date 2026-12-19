@@ -31,8 +31,8 @@
         </section>
 
         <section class="explorer-grid">
-          <div class="viewer-card">
-            <div class="viewer-topline"><div class="view-label"><span class="view-icon">✦</span><span id="viewLabel">CELESTIAL CHART</span><span class="view-divider">/</span><span class="view-subtitle" id="viewSubtitle">NORTHERN HEMISPHERE</span></div><button class="icon-button fullscreen-button" id="fullscreenButton" aria-label="Toggle full screen">⛶</button></div>
+          <div class="viewer-card" id="viewerCard">
+            <div class="viewer-topline"><div class="view-label"><span class="view-icon">✦</span><span id="viewLabel">CELESTIAL CHART</span><span class="view-divider">/</span><span class="view-subtitle" id="viewSubtitle">NORTHERN HEMISPHERE</span></div><div class="topline-actions"><button class="flight-button" id="flightButton" aria-pressed="false">✧ <span>Fly</span></button><button class="icon-button fullscreen-button" id="fullscreenButton" aria-label="Toggle full screen">⛶</button></div></div>
             <div class="scene-wrap" id="sceneWrap">
               <canvas id="skyCanvas" aria-label="Interactive star atlas. Drag to explore; pinch or scroll to zoom."></canvas>
               <div class="scene-vignette"></div>
@@ -44,11 +44,6 @@
                 <div class="filter-row" id="filterRow"><button class="filter-chip selected" data-filter="all">All</button><button class="filter-chip" data-filter="north">North</button><button class="filter-chip" data-filter="south">South</button></div>
                 <div class="item-list" id="itemList" role="listbox" aria-label="Choose a constellation"></div>
               </aside>
-              <div class="mission-card" id="missionCard">
-                <div class="mission-icon">⌖</div>
-                <div><div class="mission-kicker" id="missionKicker">CHALLENGE</div><div class="mission-title" id="missionTitle">Can you find Orion?</div></div>
-                <button class="mission-action" id="missionAction" aria-label="Start a new challenge">↗</button>
-              </div>
               <div class="lesson-steps" id="lessonSteps" aria-label="Constellation learning steps">
                 <div class="lesson-heading"><span>LEARN THIS PATTERN</span><span id="lessonStepCount">1 / 4</span></div>
                 <div class="lesson-progress" id="lessonProgress" role="group" aria-label="Choose a learning step">
@@ -61,6 +56,7 @@
               </div>
               <div class="compass" id="compass"><span>N</span><i></i><span>S</span></div>
               <div class="scene-caption" id="sceneCaption"><span class="caption-dot"></span> STARS ARE SHOWN AS THEY APPEAR FROM EARTH</div>
+              <div class="flight-hint">Drag to steer · moving forward</div>
               <div class="viewer-controls"><button class="icon-button" id="zoomOut" aria-label="Zoom out">−</button><button class="icon-button" id="zoomIn" aria-label="Zoom in">+</button><span class="control-separator"></span><button class="icon-button" id="resetView" aria-label="Reset view">⤾</button></div>
               <div class="canvas-hint" id="canvasHint"><span>↔</span> DRAG TO EXPLORE <span class="hint-divider">·</span> SCROLL TO ZOOM</div>
               <div class="toast" id="toast" role="status"></div>
