@@ -83,12 +83,16 @@ main{height:calc(100dvh - 54px)}
 .flight-button:first-letter{color:var(--cyan)}
 .flight-button[aria-pressed="true"]{color:#d9f1ff;background:#153049;border-color:#8fd5fa70}
 .flight-button span{font-size:10px}
-.flight-mode .sky-menu-button,.flight-mode .lesson-steps,.flight-mode .compass,.flight-mode .scene-caption,.flight-mode .canvas-hint{display:none!important}
+.flight-mode .lesson-steps,.flight-mode .compass,.flight-mode .scene-caption,.flight-mode .canvas-hint{display:none!important}
 .flight-mode .viewer-controls{display:none}
 .flight-mode #skyCanvas{cursor:grab}
 .flight-mode #skyCanvas:active{cursor:grabbing}
 .viewer-card:fullscreen{width:100vw;height:100dvh;inset:0;background:#02050b}
-.solar-mode .flight-button{display:none}
-.flight-hint{display:none;position:absolute;z-index:4;left:50%;bottom:15px;transform:translateX(-50%);padding:7px 10px;border:1px solid rgba(180,207,235,.12);border-radius:8px;background:rgba(8,14,24,.6);color:#aab8c9;font:8px var(--mono);letter-spacing:.1em;white-space:nowrap;pointer-events:none}
+.flight-hint{display:none;position:absolute;z-index:4;left:50%;bottom:15px;transform:translateX(-50%);padding:7px 10px;border:1px solid rgba(180,207,235,.12);border-radius:8px;background:rgba(8,14,24,.6);color:#aab8c9;font:8px var(--mono);letter-spacing:.08em;white-space:nowrap;pointer-events:none}
 .flight-mode .flight-hint{display:block}
-@media(max-width:760px){.topline-actions{gap:4px}.flight-button{padding:6px 8px;font-size:9px}.flight-button span{font-size:9px}.viewer-card:fullscreen .viewer-topline{height:40px;padding:0 12px}}
+.flight-pad{display:none;position:absolute;z-index:5;left:16px;bottom:16px;width:124px;height:124px;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:4px;touch-action:none}
+.flight-mode .flight-pad{display:grid}
+.flight-pad button{border:1px solid rgba(180,207,235,.2);border-radius:10px;background:rgba(8,14,24,.68);backdrop-filter:blur(10px);color:#dcecff;font:20px 'DM Sans';touch-action:none;user-select:none;-webkit-user-select:none}
+.flight-pad button[data-move="forward"]{grid-area:1/2}.flight-pad button[data-move="left"]{grid-area:2/1}.flight-pad button[data-move="back"]{grid-area:2/2}.flight-pad button[data-move="right"]{grid-area:2/3}
+.flight-pad button:active{background:#174363;border-color:#9ce2ff}
+@media(max-width:760px){.topline-actions{gap:4px}.flight-button{padding:6px 8px;font-size:9px}.flight-button span{font-size:9px}.viewer-card:fullscreen .viewer-topline{height:40px;padding:0 12px}.flight-hint{bottom:22px;left:auto;right:12px;transform:none;max-width:calc(100% - 158px);white-space:normal;text-align:right;font-size:7px;line-height:1.5}.flight-pad{left:12px;bottom:12px;width:120px;height:120px}.flight-mode .sky-menu-button{top:46px}}

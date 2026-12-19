@@ -56,7 +56,10 @@
               </div>
               <div class="compass" id="compass"><span>N</span><i></i><span>S</span></div>
               <div class="scene-caption" id="sceneCaption"><span class="caption-dot"></span> STARS ARE SHOWN AS THEY APPEAR FROM EARTH</div>
-              <div class="flight-hint">Drag to steer · moving forward</div>
+              <div class="flight-hint">Drag to look · WASD / arrows to fly · choose a destination</div>
+              <div class="flight-pad" id="flightPad" aria-label="Flight movement">
+                <button data-move="forward" aria-label="Move forward">↑</button><button data-move="left" aria-label="Move left">←</button><button data-move="back" aria-label="Move backward">↓</button><button data-move="right" aria-label="Move right">→</button>
+              </div>
               <div class="viewer-controls"><button class="icon-button" id="zoomOut" aria-label="Zoom out">−</button><button class="icon-button" id="zoomIn" aria-label="Zoom in">+</button><span class="control-separator"></span><button class="icon-button" id="resetView" aria-label="Reset view">⤾</button></div>
               <div class="canvas-hint" id="canvasHint"><span>↔</span> DRAG TO EXPLORE <span class="hint-divider">·</span> SCROLL TO ZOOM</div>
               <div class="toast" id="toast" role="status"></div>
