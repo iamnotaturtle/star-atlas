@@ -97,6 +97,9 @@ let flightRoute=null;
 let flightFollow=null;
 let flightLookTarget=new THREE.Vector3();
 let flightNearbyConstellation=null;
+let surfaceMode=null;
+let nearbyLandingPlanet=null;
+let landingCooldownPlanet=null;
 const chartOffsets={orion:[-4.9,.65],ursa:[-2.5,2.25],cassiopeia:[1.55,2.35],cygnus:[5.0,.55],scorpius:[4.05,-1.85],crux:[-1.8,-2.4]};
 
 function makeLabel(text, color='white', small=false){
@@ -265,7 +268,7 @@ function updateContent(){
 }
 function setFlightMode(enabled){
   flightMode=enabled;$('#sceneWrap').classList.toggle('flight-mode',enabled);$('#flightButton').setAttribute('aria-pressed',String(enabled));$('#flightButton').innerHTML=enabled?'× <span>Exit flight</span>':'✧ <span>Fly</span>';controls.enabled=!enabled;
-  flightKeyboard.clear();flightStick.set(0,0);flightVelocity.set(0,0,0);flightRoute=null;flightFollow=null;flightNearbyConstellation=null;$('#labelsLayer').style.display=enabled?'none':'';starfieldMaterial.uniforms.uPixelScale.value=enabled?90:(mode==='system'?46:38);starfieldMaterial.uniforms.uBrightness.value=mode==='system'?1.48:1;skyGroup.visible=mode==='sky';skyGroup.traverse(object=>{if(object.userData.constellationLines)object.visible=enabled?false:object.userData.defaultVisible;});solarGroup.visible=mode==='system';solarGroup.traverse(object=>{if(object.userData.orbitPath)object.visible=!enabled;});
+  flightKeyboard.clear();flightStick.set(0,0);flightVelocity.set(0,0,0);flightRoute=null;flightFollow=null;flightNearbyConstellation=null;surfaceMode=null;nearbyLandingPlanet=null;landingCooldownPlanet=null;$('#surfaceAction').hidden=true;$('#sceneWrap').classList.remove('surface-mode');$('#flightHint').textContent='Joystick to move · fly close to glowing stars to discover constellations';$('#labelsLayer').style.display=enabled?'none':'';starfieldMaterial.uniforms.uPixelScale.value=enabled?90:(mode==='system'?46:38);starfieldMaterial.uniforms.uBrightness.value=mode==='system'?1.48:1;skyGroup.visible=mode==='sky';skyGroup.traverse(object=>{if(object.userData.constellationLines)object.visible=enabled?false:object.userData.defaultVisible;});solarGroup.visible=mode==='system';solarGroup.traverse(object=>{if(object.userData.orbitPath)object.visible=!enabled;});camera.up.set(0,1,0);
   camera.rotation.set(0,0,0);camera.rotation.order='YXZ';camera.near=enabled?.05:.1;camera.far=320;camera.updateProjectionMatrix();controls.target.set(0,0,0);
   if(enabled){if(mode==='sky')flyToConstellation(selectedConstellation);else flyToPlanet(selectedPlanet);}
   else{camera.position.set(0,0,mode==='sky'?13:20);camera.lookAt(0,0,0);controls.update();}
@@ -273,7 +276,7 @@ function setFlightMode(enabled){
 function startFlightRoute(position,target,duration=2.2){
   const from=camera.position.clone(),fromTarget=flightLookTarget.clone();
   camera.getWorldDirection(_flightDirection);fromTarget.copy(camera.position).addScaledVector(_flightDirection,10);
-  flightFollow=null;flightNearbyConstellation=null;flightVelocity.set(0,0,0);flightRoute={from,to:position.clone(),fromTarget,toTarget:target.clone(),elapsed:0,duration};flightKeyboard.clear();flightStick.set(0,0);
+  surfaceMode=null;landingCooldownPlanet=null;$('#sceneWrap').classList.remove('surface-mode');$('#surfaceAction').hidden=true;flightFollow=null;flightNearbyConstellation=null;flightVelocity.set(0,0,0);flightRoute={from,to:position.clone(),fromTarget,toTarget:target.clone(),elapsed:0,duration};flightKeyboard.clear();flightStick.set(0,0);camera.up.set(0,1,0);camera.near=.05;camera.updateProjectionMatrix();
 }
 const _flightDirection=new THREE.Vector3();
 function flyToConstellation(id){
@@ -303,6 +306,59 @@ function flyToPlanet(name){
   const target=mesh.getWorldPosition(new THREE.Vector3());
   startFlightRoute(target.clone().add(new THREE.Vector3(0,0,Math.max(1.8,mesh.geometry.parameters?.radius*4||2.2))),target,2.4);flightRoute.followPlanet=name;
 }
+function applySurfaceCameraPose(){
+  if(!surfaceMode)return;
+  const mesh=planetMeshes.get(surfaceMode.planet);if(!mesh)return;
+  const center=mesh.getWorldPosition(new THREE.Vector3());
+  camera.position.copy(center).addScaledVector(surfaceMode.radial,surfaceMode.radius+surfaceMode.height);
+  camera.up.copy(surfaceMode.radial);
+  const look=surfaceMode.heading.clone().multiplyScalar(Math.cos(surfaceMode.pitch)).addScaledVector(surfaceMode.radial,Math.sin(surfaceMode.pitch));
+  camera.lookAt(camera.position.clone().add(look));
+  camera.near=.002;camera.updateProjectionMatrix();
+}
+function landOnPlanet(name){
+  const mesh=planetMeshes.get(name);if(!flightMode||mode!=='system'||!mesh)return;
+  const radius=mesh.geometry.parameters.radius*mesh.scale.x,center=mesh.getWorldPosition(new THREE.Vector3());
+  const radial=camera.position.clone().sub(center).normalize();if(radial.lengthSq()<.5)radial.set(0,0,1);
+  const heading=camera.getWorldDirection(new THREE.Vector3()).projectOnPlane(radial);
+  if(heading.lengthSq()<.01){heading.set(0,1,0).projectOnPlane(radial);if(heading.lengthSq()<.01)heading.set(1,0,0).projectOnPlane(radial);}
+  heading.normalize();surfaceMode={planet:name,radius,radial,heading,height:Math.max(.012,radius*.045),pitch:-.18};landingCooldownPlanet=null;
+  flightVelocity.set(0,0,0);flightRoute=null;flightFollow=null;flightStick.set(0,0);$('#sceneWrap').classList.add('surface-mode');$('#flightHint').textContent='Walk with the joystick · drag to look · jump to float';
+  $('#surfaceAction').hidden=false;$('#surfaceAction').textContent='↑ Jump to space';applySurfaceCameraPose();
+  const gasGiant=['Jupiter','Saturn','Uranus','Neptune'].includes(name);showToast(gasGiant?`At ${name}’s cloud tops`:`Touchdown: ${name}`);
+}
+function jumpFromPlanet(){
+  if(!surfaceMode)return;
+  const {radial,heading,planet}=surfaceMode;
+  flightVelocity.copy(radial).multiplyScalar(2.1).addScaledVector(heading,.65);landingCooldownPlanet=planet;
+  surfaceMode=null;$('#sceneWrap').classList.remove('surface-mode');$('#surfaceAction').hidden=true;$('#flightHint').textContent='Joystick to move · fly close to glowing stars to discover constellations';
+  camera.up.set(0,1,0);camera.near=.05;camera.updateProjectionMatrix();camera.lookAt(camera.position.clone().add(heading));flightFollow=null;flightRoute=null;showToast(`Leaving ${planet} · drifting into space`);
+}
+function updateSurfaceWalk(dt){
+  const state=surfaceMode,mesh=planetMeshes.get(state.planet);if(!mesh)return;
+  const moveX=flightStick.x+(flightKeyboard.has('right')?1:0)-(flightKeyboard.has('left')?1:0);
+  const moveY=-flightStick.y+(flightKeyboard.has('forward')?1:0)-(flightKeyboard.has('back')?1:0);
+  const magnitude=Math.hypot(moveX,moveY);
+  if(magnitude>.01){
+    const forward=state.heading.clone(),right=new THREE.Vector3().crossVectors(forward,state.radial).normalize();
+    const tangent=right.multiplyScalar(moveX).addScaledVector(forward,moveY).normalize();
+    const angle=.38*dt,axis=new THREE.Vector3().crossVectors(state.radial,tangent).normalize();
+    state.radial.applyAxisAngle(axis,angle).normalize();state.heading.applyAxisAngle(axis,angle).projectOnPlane(state.radial).normalize();
+  }
+  applySurfaceCameraPose();
+}
+function updateSurfaceAction(){
+  const button=$('#surfaceAction');
+  if(surfaceMode){button.hidden=false;button.textContent='↑ Jump to space';return;}
+  if(!flightMode||mode!=='system'){nearbyLandingPlanet=null;button.hidden=true;return;}
+  let closest=null,closestDistance=Infinity;
+  for(const [name,mesh] of planetMeshes){if(name==='Sun')continue;const distance=camera.position.distanceTo(mesh.getWorldPosition(new THREE.Vector3()));if(distance<closestDistance){closest=name;closestDistance=distance;}}
+  if(landingCooldownPlanet){const cooldownMesh=planetMeshes.get(landingCooldownPlanet),cooldownRadius=cooldownMesh?cooldownMesh.geometry.parameters.radius*cooldownMesh.scale.x:0,cooldownDistance=cooldownMesh?camera.position.distanceTo(cooldownMesh.getWorldPosition(new THREE.Vector3())):Infinity;if(cooldownDistance<cooldownRadius*5.5+.65){nearbyLandingPlanet=null;button.hidden=true;return;}landingCooldownPlanet=null;}
+  const closestMesh=planetMeshes.get(closest),radius=closestMesh?closestMesh.geometry.parameters.radius*closestMesh.scale.x:0;
+  nearbyLandingPlanet=closestDistance<radius*5.5+.6?closest:null;
+  button.hidden=!nearbyLandingPlanet;
+  if(nearbyLandingPlanet){const cloudTop=['Jupiter','Saturn','Uranus','Neptune'].includes(nearbyLandingPlanet);button.textContent=cloudTop?`↓ Explore ${nearbyLandingPlanet} clouds`:`↓ Land on ${nearbyLandingPlanet}`;}
+}
 function setMode(next){if(mode===next)return;if(flightMode)setFlightMode(false);mode=next;starfieldMaterial.uniforms.uPixelScale.value=mode==='system'?46:38;starfieldMaterial.uniforms.uBrightness.value=mode==='system'?1.48:1;$('#sceneWrap').classList.toggle('solar-mode',mode==='system');document.querySelectorAll('.mode-button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
   camera.position.set(0,0,mode==='sky'?13:20);controls.target.set(0,0,0);controls.minDistance=mode==='sky'?5:11;controls.maxDistance=mode==='sky'?24:38;controls.enableRotate=mode==='system';controls.minPolarAngle=mode==='sky'?Math.PI/2:.18;controls.maxPolarAngle=mode==='sky'?Math.PI/2:Math.PI-.18;
   controls.mouseButtons.LEFT=mode==='sky'?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;controls.touches.ONE=mode==='sky'?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;
@@ -318,6 +374,7 @@ $('#flightButton').addEventListener('click',async()=>{
     catch{}
   }else if(!entering&&flightOwnsFullscreen&&document.fullscreenElement){flightOwnsFullscreen=false;try{await document.exitFullscreen();}catch{}}
 });
+$('#surfaceAction').addEventListener('click',()=>{if(surfaceMode)jumpFromPlanet();else if(nearbyLandingPlanet)landOnPlanet(nearbyLandingPlanet);});
 document.querySelectorAll('.filter-chip').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.filter-chip').forEach(x=>x.classList.toggle('selected',x===b));renderList();}));
 document.querySelectorAll('.lesson-step').forEach(button=>button.addEventListener('click',()=>setLessonStep(Number(button.dataset.step))));
 $('#zoomIn').addEventListener('click',()=>{camera.position.multiplyScalar(.82);controls.update();});$('#zoomOut').addEventListener('click',()=>{camera.position.multiplyScalar(1.22);controls.update();});
@@ -325,7 +382,7 @@ $('#resetView').addEventListener('click',()=>{camera.position.set(0,0,mode==='sk
 $('#fullscreenButton').addEventListener('click',async()=>{try{if(!document.fullscreenElement){await $('#viewerCard').requestFullscreen();if(navigator.maxTouchPoints>0)try{await screen.orientation?.lock?.('landscape');}catch{}}else await document.exitFullscreen();}catch{showToast('Full screen is not available in this browser.');}});
 const dialog=$('#aboutDialog');$('#aboutButton').addEventListener('click',()=>dialog.showModal());$('#closeDialog').addEventListener('click',()=>dialog.close());$('#dialogDone').addEventListener('click',()=>dialog.close());
 canvas.addEventListener('pointerdown',(event)=>{pointerStart={x:event.clientX,y:event.clientY};try{canvas.setPointerCapture(event.pointerId);}catch{}});
-canvas.addEventListener('pointermove',(event)=>{if(!flightMode||!pointerStart)return;const dx=event.clientX-pointerStart.x,dy=event.clientY-pointerStart.y;pointerStart={x:event.clientX,y:event.clientY};flightRoute=null;flightFollow=null;camera.rotation.y-=dx*.0028;camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x-dy*.0028));});
+  canvas.addEventListener('pointermove',(event)=>{if(!flightMode||!pointerStart)return;const dx=event.clientX-pointerStart.x,dy=event.clientY-pointerStart.y;pointerStart={x:event.clientX,y:event.clientY};flightRoute=null;flightFollow=null;if(surfaceMode){surfaceMode.heading.applyAxisAngle(surfaceMode.radial,-dx*.0028);surfaceMode.pitch=Math.max(-.65,Math.min(.9,surfaceMode.pitch-dy*.0028));applySurfaceCameraPose();}else{camera.rotation.y-=dx*.0028;camera.rotation.x=Math.max(-1.35,Math.min(1.35,camera.rotation.x-dy*.0028));}});
 canvas.addEventListener('pointerup',(event)=>{
   const dragged=pointerStart&&Math.hypot(event.clientX-pointerStart.x,event.clientY-pointerStart.y)>8;pointerStart=null;
   if(flightMode)return;
@@ -349,9 +406,33 @@ new ResizeObserver(resize).observe($('#sceneWrap'));window.addEventListener('res
 addSky();updateContent();resize();
 const timer=new THREE.Timer();
 let starRecycleFrame=0;
-function animate(timestamp){timer.update(timestamp);const t=timer.getElapsed(),rawDt=timer.getDelta(),dt=Math.min(rawDt,.05);if(controls.enabled)controls.update();if(mode==='system'){planetMeshes.forEach((mesh,name)=>{const d=planets.find(p=>p.name===name);mesh.rotation.y=t*(name==='Earth'?.035:.012);if(d?.orbit){const angle=t/(d.period*12);mesh.position.x=d.orbit*Math.cos(angle);mesh.position.y=d.orbit*Math.sin(angle);if(name==='Saturn'){const ring=mesh.parent.children.find(x=>x.userData.saturnRings);if(ring)ring.position.copy(mesh.position);}const clouds=mesh.parent.children.find(x=>x.userData.cloudLayer);if(clouds)clouds.rotation.y=t*.045;}});}
-if(flightMode){if(flightRoute){const r=flightRoute;r.elapsed+=Math.min(rawDt,.25);const p=Math.min(1,r.elapsed/r.duration),e=p*p*(3-2*p);camera.position.copy(r.from).lerp(r.to,e);flightLookTarget.copy(r.fromTarget).lerp(r.toTarget,e);camera.lookAt(flightLookTarget);if(p>=1){flightRoute=null;if(r.followPlanet){const target=planetMeshes.get(r.followPlanet)?.getWorldPosition(new THREE.Vector3());if(target){flightFollow={name:r.followPlanet,offset:camera.position.clone().sub(target)};camera.position.copy(target).add(flightFollow.offset);camera.lookAt(target);}}}}
-else{const moveX=flightStick.x+(flightKeyboard.has('right')?1:0)-(flightKeyboard.has('left')?1:0),moveY=-flightStick.y+(flightKeyboard.has('forward')?1:0)-(flightKeyboard.has('back')?1:0),moveZ=(flightKeyboard.has('up')?1:0)-(flightKeyboard.has('down')?1:0),magnitude=Math.hypot(moveX,moveY,moveZ);if(magnitude>.001){flightFollow=null;const direction=camera.getWorldDirection(new THREE.Vector3()),right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0),scale=3.6/Math.max(1,magnitude),desired=new THREE.Vector3().addScaledVector(right,moveX*scale).addScaledVector(direction,moveY*scale).addScaledVector(up,moveZ*scale);flightVelocity.lerp(desired,1-Math.exp(-2.4*dt));}else flightVelocity.multiplyScalar(Math.exp(-1.15*dt));if(flightVelocity.lengthSq()>.0004){flightFollow=null;camera.position.addScaledVector(flightVelocity,dt);}else if(flightFollow){const target=planetMeshes.get(flightFollow.name)?.getWorldPosition(new THREE.Vector3());if(target){camera.position.copy(target).add(flightFollow.offset);camera.lookAt(target);}}}
-if(++starRecycleFrame%4===0){const direction=camera.getWorldDirection(new THREE.Vector3()),right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),positions=starfieldGeometry.attributes.position.array,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;let changed=false;for(let i=0;i<starCount;i++){const x=i*3,y=x+1,z=x+2,rx=positions[x]-cx,ry=positions[y]-cy,rz=positions[z]-cz;if(rx*direction.x+ry*direction.y+rz*direction.z<-4){const distance=130+random()*150,side=random()*170-85,vertical=random()*120-60;positions[x]=cx+direction.x*distance+right.x*side+up.x*vertical;positions[y]=cy+direction.y*distance+right.y*side+up.y*vertical;positions[z]=cz+direction.z*distance+right.z*side+up.z*vertical;changed=true;}}if(changed)starfieldGeometry.attributes.position.needsUpdate=true;}
-}discoverNearbyConstellation(t);projectLabels();renderer.render(scene,camera);requestAnimationFrame(animate);}
+function animate(timestamp){
+  timer.update(timestamp);const t=timer.getElapsed(),rawDt=timer.getDelta(),dt=Math.min(rawDt,.05);
+  if(controls.enabled)controls.update();
+  if(mode==='system')planetMeshes.forEach((mesh,name)=>{
+    const d=planets.find(p=>p.name===name);mesh.rotation.y=t*(name==='Earth'?.035:.012);
+    if(d?.orbit){const angle=t/(d.period*12);mesh.position.x=d.orbit*Math.cos(angle);mesh.position.y=d.orbit*Math.sin(angle);
+      if(name==='Saturn'){const ring=mesh.parent.children.find(x=>x.userData.saturnRings);if(ring)ring.position.copy(mesh.position);}
+      const clouds=mesh.parent.children.find(x=>x.userData.cloudLayer);if(clouds)clouds.rotation.y=t*.045;
+    }
+  });
+  if(flightMode){
+    if(surfaceMode)updateSurfaceWalk(dt);
+    else if(flightRoute){
+      const r=flightRoute;r.elapsed+=Math.min(rawDt,.25);const p=Math.min(1,r.elapsed/r.duration),e=p*p*(3-2*p);
+      camera.position.copy(r.from).lerp(r.to,e);flightLookTarget.copy(r.fromTarget).lerp(r.toTarget,e);camera.lookAt(flightLookTarget);
+      if(p>=1){flightRoute=null;if(r.followPlanet){const target=planetMeshes.get(r.followPlanet)?.getWorldPosition(new THREE.Vector3());if(target){flightFollow={name:r.followPlanet,offset:camera.position.clone().sub(target)};camera.position.copy(target).add(flightFollow.offset);camera.lookAt(target);}}}
+    }else{
+      const moveX=flightStick.x+(flightKeyboard.has('right')?1:0)-(flightKeyboard.has('left')?1:0);
+      const moveY=-flightStick.y+(flightKeyboard.has('forward')?1:0)-(flightKeyboard.has('back')?1:0);
+      const moveZ=(flightKeyboard.has('up')?1:0)-(flightKeyboard.has('down')?1:0),magnitude=Math.hypot(moveX,moveY,moveZ);
+      if(magnitude>.001){flightFollow=null;const direction=camera.getWorldDirection(new THREE.Vector3()),right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0),scale=3.6/Math.max(1,magnitude),desired=new THREE.Vector3().addScaledVector(right,moveX*scale).addScaledVector(direction,moveY*scale).addScaledVector(up,moveZ*scale);flightVelocity.lerp(desired,1-Math.exp(-2.4*dt));}
+      else flightVelocity.multiplyScalar(Math.exp(-1.15*dt));
+      if(flightVelocity.lengthSq()>.0004){flightFollow=null;camera.position.addScaledVector(flightVelocity,dt);}
+      else if(flightFollow){const target=planetMeshes.get(flightFollow.name)?.getWorldPosition(new THREE.Vector3());if(target){camera.position.copy(target).add(flightFollow.offset);camera.lookAt(target);}}
+    }
+  }
+  if(++starRecycleFrame%4===0){const direction=camera.getWorldDirection(new THREE.Vector3()),right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),positions=starfieldGeometry.attributes.position.array,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;let changed=false;for(let i=0;i<starCount;i++){const x=i*3,y=x+1,z=x+2,rx=positions[x]-cx,ry=positions[y]-cy,rz=positions[z]-cz;if(rx*direction.x+ry*direction.y+rz*direction.z<-4){const distance=130+random()*150,side=random()*170-85,vertical=random()*120-60;positions[x]=cx+direction.x*distance+right.x*side+up.x*vertical;positions[y]=cy+direction.y*distance+right.y*side+up.y*vertical;positions[z]=cz+direction.z*distance+right.z*side+up.z*vertical;changed=true;}}if(changed)starfieldGeometry.attributes.position.needsUpdate=true;}
+  updateSurfaceAction();discoverNearbyConstellation(t);projectLabels();renderer.render(scene,camera);requestAnimationFrame(animate);
+}
 animate();
